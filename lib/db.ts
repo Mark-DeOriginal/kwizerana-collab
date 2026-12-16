@@ -467,11 +467,40 @@ const schemaStatements = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE(trade_id, user_id, action, request_id)
   )`,
+  // ── Private Send: provider references only — never wallet addresses/user links ──
+  `CREATE TABLE IF NOT EXISTS private_send_orders (
+    id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    provider_order_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    provider_status_code INTEGER,
+    expires_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(provider, provider_order_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS private_send_orders_status_updated_idx ON private_send_orders(status, updated_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS private_send_revenue_entries (
+    id BIGSERIAL PRIMARY KEY,
+    provider TEXT NOT NULL,
+    provider_reference TEXT NOT NULL,
+    amount NUMERIC NOT NULL CHECK (amount >= 0),
+    currency TEXT NOT NULL DEFAULT 'USDC',
+    status TEXT NOT NULL CHECK (status IN ('pending_provider_confirmation', 'confirmed', 'paid')),
+    source TEXT NOT NULL CHECK (source IN ('provider_report', 'verified_webhook', 'operator_reconciliation')),
+    confirmed_at TIMESTAMPTZ,
+    paid_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(provider, provider_reference)
+  )`,
+  `CREATE INDEX IF NOT EXISTS private_send_revenue_status_created_idx ON private_send_revenue_entries(status, created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS app_schema_versions (
     version INTEGER PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
-  `INSERT INTO app_schema_versions (version) VALUES (5) ON CONFLICT (version) DO NOTHING`
+  `INSERT INTO app_schema_versions (version) VALUES (6) ON CONFLICT (version) DO NOTHING`
 ];
 
 export function getDatabaseUrl() {
@@ -498,7 +527,7 @@ export async function dbQuery<T>(query: string, params: unknown[] = []) {
 }
 
 const SCHEMA_ADVISORY_LOCK_KEY = 7480001;
-const CURRENT_SCHEMA_VERSION = 5;
+const CURRENT_SCHEMA_VERSION = 6;
 
 function isTransientDatabaseError(error: unknown): boolean {
   const message = error instanceof Error ? `${error.name} ${error.message}`.toLowerCase() : String(error).toLowerCase();

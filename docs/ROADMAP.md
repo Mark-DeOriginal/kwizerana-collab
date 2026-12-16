@@ -122,3 +122,12 @@ Status: **planned**
 - Performance, accessibility, privacy, abuse, and security testing.
 - Legal/regulatory review for supported jurisdictions and payment methods.
 - Controlled beta with limits and testnet-to-mainnet rollout gates.
+
+## Separate track: Private Send (partner-powered privacy routing)
+
+Status: **foundation built, disabled by default; no live route verified**
+
+- Separate from P2P escrow and not part of escrow settlement. See `docs/private-send/PRIVATE-SEND-PLAN.md` and `docs/private-send/IMPLEMENTATION-TRACKER.md`.
+- Built: feature-gated `/private-send` page, hosted widget lanes (Houdini and optional XMR), branded API form and server routes (assets, quote, order, status), privacy-safe order records, admin revenue reconciliation, and a readiness checklist.
+- Blocked on: partner agreement and credentials, API v2 verification, commission and payout terms, supported-country policy, legal review, and a provider-approved test order.
+- Native eERC track (Fuji first) is separate and has not started.

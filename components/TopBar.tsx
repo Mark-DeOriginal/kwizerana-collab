@@ -23,7 +23,23 @@ export function TopBar() {
   const canReview = canAccessAdminReview(session?.user?.role, session?.user?.permissions);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [privateSendAvailable, setPrivateSendAvailable] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const visibleNavItems = privateSendAvailable
+    ? [...navItems, { href: "/private-send", label: "Private Send" }]
+    : navItems;
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/private-send/config", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { available?: boolean } | null) => {
+        if (active && payload?.available) setPrivateSendAvailable(true);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -63,7 +79,7 @@ export function TopBar() {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -183,7 +199,7 @@ export function TopBar() {
       {menuOpen && (
         <div id="mobile-navigation" className="border-t border-line bg-white md:hidden">
           <nav className="flex flex-col gap-1 px-4 py-3" aria-label="Mobile navigation">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

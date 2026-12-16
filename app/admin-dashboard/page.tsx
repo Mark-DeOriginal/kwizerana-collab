@@ -20,6 +20,7 @@ import {
   Scale,
   Trophy,
   DollarSign,
+  Send,
   ChartNoAxesCombined
 } from "lucide-react";
 import { canAccessAdminReview } from "@/lib/admin-review-access";
@@ -29,6 +30,7 @@ import { RankingsTab } from "@/components/RankingsTab";
 import { CurrencyRatesTab } from "@/components/CurrencyRatesTab";
 import { EscrowAdminOverview } from "@/components/EscrowAdminOverview";
 import { AdminTabSkeleton } from "@/components/AdminTabSkeleton";
+import { PrivateSendAdminPanel } from "@/components/private-send/PrivateSendAdminPanel";
 import { useAccount, useReadContract, useWriteContract } from "wagmi";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { ESCROW_ABI, getEscrowAddress, isEscrowDeployed, tradeRefToBytes32 } from "@/lib/web3/escrow";
@@ -90,7 +92,7 @@ function AdminDashboardContent() {
   const [accessStatus, setAccessStatus] = useState<"checking" | "granted" | "denied" | "error">("checking");
   const [accessError, setAccessError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [activeTab, setActiveTab] = useState<"p2p" | "users" | "rankings" | "vendors" | "disputes" | "verifications" | "rates">("p2p");
+  const [activeTab, setActiveTab] = useState<"p2p" | "users" | "rankings" | "vendors" | "disputes" | "verifications" | "rates" | "privateSend">("p2p");
 
   const [promotingId, setPromotingId] = useState<string | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<Permission[]>([]);
@@ -486,6 +488,19 @@ function AdminDashboardContent() {
           <DollarSign className="h-4 w-4" />
           Rates
         </button>
+        <button
+          onClick={() => setActiveTab("privateSend")}
+          role="tab"
+          aria-selected={activeTab === "privateSend"}
+          className={`flex h-11 items-center gap-2 border-b-2 px-4 text-sm font-bold transition-colors ${
+            activeTab === "privateSend"
+              ? "border-ocean text-ink"
+              : "border-transparent text-muted hover:border-line hover:text-ink"
+          }`}
+        >
+          <Send className="h-4 w-4" />
+          Private Send
+        </button>
       </div>
 
       {activeTab === "p2p" ? (
@@ -500,6 +515,8 @@ function AdminDashboardContent() {
         <VerificationsTab />
       ) : activeTab === "rates" ? (
         <CurrencyRatesTab />
+      ) : activeTab === "privateSend" ? (
+        <PrivateSendAdminPanel />
       ) : (
         <>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
