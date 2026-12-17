@@ -500,7 +500,13 @@ const schemaStatements = [
     version INTEGER PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
-  `INSERT INTO app_schema_versions (version) VALUES (6) ON CONFLICT (version) DO NOTHING`
+  `CREATE TABLE IF NOT EXISTS app_rate_limits (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    reset_at TIMESTAMPTZ NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS app_rate_limits_reset_idx ON app_rate_limits(reset_at)`,
+  `INSERT INTO app_schema_versions (version) VALUES (7) ON CONFLICT (version) DO NOTHING`
 ];
 
 export function getDatabaseUrl() {
@@ -527,7 +533,7 @@ export async function dbQuery<T>(query: string, params: unknown[] = []) {
 }
 
 const SCHEMA_ADVISORY_LOCK_KEY = 7480001;
-const CURRENT_SCHEMA_VERSION = 6;
+const CURRENT_SCHEMA_VERSION = 7;
 
 function isTransientDatabaseError(error: unknown): boolean {
   const message = error instanceof Error ? `${error.name} ${error.message}`.toLowerCase() : String(error).toLowerCase();

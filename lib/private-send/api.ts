@@ -11,9 +11,9 @@ export function noStoreJson(data: unknown, status = 200, headers: Record<string,
   return NextResponse.json(data, { status, headers: { ...NO_STORE, ...headers } });
 }
 
-export function rateLimited(request: Request, scope: string, limit: number, windowMs: number): NextResponse | null {
+export async function rateLimited(request: Request, scope: string, limit: number, windowMs: number): Promise<NextResponse | null> {
   const ip = getClientIp(request);
-  const result = rateLimit(`private-send:${scope}:${ip}`, limit, windowMs);
+  const result = await rateLimit(`private-send:${scope}:${ip}`, limit, windowMs);
   if (result.ok) return null;
   return noStoreJson(
     { error: "Too many requests. Wait a moment and try again." },

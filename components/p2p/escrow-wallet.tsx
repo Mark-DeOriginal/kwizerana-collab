@@ -10,6 +10,7 @@ import {
   ESCROW_ABI,
   getEscrowAddress,
   getTokenAddress,
+  isDemoEscrowAllowed,
   isEscrowDeployed,
   tradeRefToBytes32
 } from "@/lib/web3/escrow";
@@ -18,6 +19,7 @@ import { escrowChain } from "@/lib/web3/config";
 import { escrowWalletError, useEscrowChainGuard } from "@/lib/web3/use-escrow-chain";
 
 const TOKEN_DECIMALS = 6;
+const ESCROW_DISABLED_MESSAGE = "Escrow is not configured. Trading is disabled.";
 
 function demoHash(ref: string, kind: string): string {
   return `0xDEMO-${kind}-${ref.replace("TR-", "")}`;
@@ -31,6 +33,17 @@ export function useEscrowReal(): boolean {
 export function EscrowModeNotice() {
   const real = useEscrowReal();
   if (real) return null;
+  if (!isDemoEscrowAllowed()) {
+    return (
+      <div className="flex items-start gap-2 border border-coral/40 bg-coral/5 p-3 text-xs leading-5 text-coral">
+        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>
+          <strong className="font-semibold">Trading unavailable:</strong>{" "}
+          the escrow contract address is not configured. Crypto actions are disabled.
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="flex items-start gap-2 border border-line bg-panel p-3 text-xs leading-5 text-muted">
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
@@ -167,6 +180,7 @@ function EscrowButtonShell({
 export function FundEscrowButton({ trade, onCompleted, onError }: EscrowButtonProps) {
   const { address, isConnected } = useAccount();
   const real = useEscrowReal();
+  const demoAllowed = isDemoEscrowAllowed();
   const token = getTokenAddress(trade.crypto_currency);
   const escrow = getEscrowAddress();
   const amount = parseUnits(String(trade.crypto_amount), TOKEN_DECIMALS);
@@ -213,6 +227,10 @@ export function FundEscrowButton({ trade, onCompleted, onError }: EscrowButtonPr
     if (phase !== "idle") return;
     const tradeId = tradeRefToBytes32(trade.trade_ref);
     if (!real) {
+      if (!demoAllowed) {
+        onError(ESCROW_DISABLED_MESSAGE);
+        return;
+      }
       setPhase("tx");
       setSimDone(false);
       setTimeout(() => {
@@ -288,6 +306,7 @@ export function FundEscrowButton({ trade, onCompleted, onError }: EscrowButtonPr
 export function MarkPaymentSentButton({ trade, onCompleted, onError }: EscrowButtonProps) {
   const { address, isConnected } = useAccount();
   const real = useEscrowReal();
+  const demoAllowed = isDemoEscrowAllowed();
   const escrow = getEscrowAddress();
   const { writeContractAsync } = useWriteContract();
   const ensureEscrowChain = useEscrowChainGuard();
@@ -296,6 +315,10 @@ export function MarkPaymentSentButton({ trade, onCompleted, onError }: EscrowBut
   async function run() {
     if (phase !== "idle") return;
     if (!real) {
+      if (!demoAllowed) {
+        onError(ESCROW_DISABLED_MESSAGE);
+        return;
+      }
       setPhase("tx");
       setTimeout(() => {
         setPhase("done");
@@ -342,6 +365,7 @@ export function MarkPaymentSentButton({ trade, onCompleted, onError }: EscrowBut
 export function ConfirmReleaseButton({ trade, onCompleted, onError }: EscrowButtonProps) {
   const { address, isConnected } = useAccount();
   const real = useEscrowReal();
+  const demoAllowed = isDemoEscrowAllowed();
   const escrow = getEscrowAddress();
   const { writeContractAsync } = useWriteContract();
   const ensureEscrowChain = useEscrowChainGuard();
@@ -358,6 +382,10 @@ export function ConfirmReleaseButton({ trade, onCompleted, onError }: EscrowButt
   async function run() {
     if (phase !== "idle") return;
     if (!real) {
+      if (!demoAllowed) {
+        onError(ESCROW_DISABLED_MESSAGE);
+        return;
+      }
       setPhase("tx");
       setTimeout(() => {
         setPhase("done");
@@ -410,6 +438,7 @@ export function ConfirmReleaseButton({ trade, onCompleted, onError }: EscrowButt
 export function ReceiveCryptoButton({ trade, onCompleted, onError }: EscrowButtonProps) {
   const { address, isConnected } = useAccount();
   const real = useEscrowReal();
+  const demoAllowed = isDemoEscrowAllowed();
   const escrow = getEscrowAddress();
   const { writeContractAsync } = useWriteContract();
   const ensureEscrowChain = useEscrowChainGuard();
@@ -418,6 +447,10 @@ export function ReceiveCryptoButton({ trade, onCompleted, onError }: EscrowButto
   async function run() {
     if (phase !== "idle") return;
     if (!real) {
+      if (!demoAllowed) {
+        onError(ESCROW_DISABLED_MESSAGE);
+        return;
+      }
       setPhase("tx");
       setTimeout(() => {
         setPhase("done");
@@ -454,9 +487,9 @@ export function ReceiveCryptoButton({ trade, onCompleted, onError }: EscrowButto
       <EscrowButtonShell
         busy={phase === "tx"}
         disabled={phase === "done"}
-        busyLabel={real ? "Finalizing on-chain …" : "Simulating receipt …"}
+        busyLabel={real ? "Finalizing on-chain …" : demoAllowed ? "Simulating receipt …" : "Submitting …"}
         onClick={() => void run()}
-        label={real ? `Receive ${trade.crypto_currency}` : `Receive ${trade.crypto_currency} (simulate)`}
+        label={real ? `Receive ${trade.crypto_currency}` : demoAllowed ? `Receive ${trade.crypto_currency} (simulate)` : `Receive ${trade.crypto_currency}`}
         icon={<ArrowRight className="h-4 w-4" />}
       />
       {real && <p className="text-xs text-muted">Your connected wallet submits the transaction; the crypto is delivered to the receiving wallet shown above.</p>}
@@ -468,6 +501,7 @@ export function ReceiveCryptoButton({ trade, onCompleted, onError }: EscrowButto
 export function RefundEscrowButton({ trade, onCompleted, onError }: EscrowButtonProps) {
   const { isConnected } = useAccount();
   const real = useEscrowReal();
+  const demoAllowed = isDemoEscrowAllowed();
   const escrow = getEscrowAddress();
   const { writeContractAsync } = useWriteContract();
   const ensureEscrowChain = useEscrowChainGuard();
@@ -501,6 +535,10 @@ export function RefundEscrowButton({ trade, onCompleted, onError }: EscrowButton
   async function run() {
     if (phase !== "idle") return;
     if (!real) {
+      if (!demoAllowed) {
+        onError(ESCROW_DISABLED_MESSAGE);
+        return;
+      }
       setPhase("tx");
       setTimeout(() => {
         setPhase("done");
@@ -550,7 +588,7 @@ export function RefundEscrowButton({ trade, onCompleted, onError }: EscrowButton
           ? cancellationRequested
             ? cancellationReady ? "Receive refund" : `Refund available in ${refundWaitLabel}`
             : "Request refund"
-          : `Refund escrowed ${trade.crypto_amount} ${trade.crypto_currency} (simulate)`}
+          : demoAllowed ? `Refund escrowed ${trade.crypto_amount} ${trade.crypto_currency} (simulate)` : "Receive refund"}
         icon={<RefreshCw className="h-4 w-4" />}
       />
       {real && (requestRecorded || cancellationRequested) && !cancellationReady && (

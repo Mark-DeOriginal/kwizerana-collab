@@ -34,7 +34,8 @@ const PUBLIC_TRADE_ACTION_ERRORS = [
   /^This crypto asset /,
   /^The escrow receipt /,
   /^The escrow transaction /,
-  /^The escrow transaction was submitted /
+  /^The escrow transaction was submitted /,
+  /^Escrow is not configured\./
 ];
 
 function publicTradeActionError(error: unknown): string | null {

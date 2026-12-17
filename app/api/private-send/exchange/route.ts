@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
  * stored, returned again, or logged.
  */
 export async function POST(request: Request) {
-  const limited = rateLimited(request, "exchange", 10, 60_000);
+  const limited = await rateLimited(request, "exchange", 10, 60_000);
   if (limited) return limited;
   if (!getPrivateSendApiConfig()) return privateSendUnavailable();
 

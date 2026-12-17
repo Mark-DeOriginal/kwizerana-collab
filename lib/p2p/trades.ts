@@ -506,8 +506,16 @@ function assertEscrowMutationInput(action: TradeAction, input: TradeActionInput)
 
   const txHash = input.txHash?.trim();
   const realEscrow = isEscrowDeployed();
-  if (realEscrow && txHash && !/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
-    throw new Error("The wallet transaction hash is invalid.");
+  const production = process.env.NODE_ENV === "production";
+
+  // Production must never simulate escrow. Without a contract, escrow actions fail closed.
+  if (production && !realEscrow) {
+    throw new Error("Escrow is not configured. Trading is disabled.");
+  }
+
+  if (txHash && !/^0x[a-fA-F0-9]{64}$/.test(txHash)) {
+    const devDemoHash = !production && !realEscrow && txHash.startsWith("0xDEMO-");
+    if (!devDemoHash) throw new Error("The wallet transaction hash is invalid.");
   }
 
   if (input.walletAddress && !isAddress(input.walletAddress.trim())) {

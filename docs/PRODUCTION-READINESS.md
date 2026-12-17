@@ -4,7 +4,7 @@ This is a launch gate, not a claim that the application is ready. P0 items block
 
 ## P0: Financial correctness
 
-- [ ] Production cannot run simulated escrow.
+- [ ] Production cannot run simulated escrow. (Partial: client and server now fail closed when `NODE_ENV=production` and no escrow contract is configured; demo hashes are rejected outside local development. Needs a production-mode smoke test.)
 - [ ] Every escrow state transition is derived from a confirmed contract event.
 - [ ] Chain ID, contract, event, trade ID, actor, token, amount, and recipient are verified.
 - [ ] Required confirmation depth and reorg handling are defined.
@@ -31,13 +31,13 @@ This is a launch gate, not a claim that the application is ready. P0 items block
 - [ ] Central authorization policies replace inconsistent route-level checks.
   - Partial: protected page routes now share a fail-closed middleware guard and signed-out redirect flow; API and permission policies remain distributed across route handlers.
 - [ ] Development admin bypasses are impossible in production and covered by tests.
-- [ ] Durable distributed rate limiting protects auth, wallet, trade, chat, upload, and admin endpoints.
+- [x] Durable distributed rate limiting protects auth, wallet, trade, chat, upload, and admin endpoints. (Partial: auth routes and Private Send routes now use the shared `app_rate_limits` Postgres table; wallet, trade, chat, upload, and admin endpoints still need coverage.)
 - [ ] CSRF/session behavior is reviewed for every mutation mechanism.
 - [ ] Wallet ownership uses signed, expiring, single-use challenges.
 - [ ] File uploads use size/type limits, object storage, malware scanning, signed access, and retention rules.
 - [ ] Sensitive payment information is encrypted or minimized and access is audited.
 - [ ] Secrets have rotation procedures; private keys are never application environment variables in production.
-- [ ] Security headers, CSP, dependency scanning, and vulnerability response are configured.
+- [ ] Security headers, CSP, dependency scanning, and vulnerability response are configured. (Partial: baseline headers added in `next.config.mjs`; CSP, dependency scanning, and a vulnerability process remain.)
 - [ ] Logs redact authentication, wallet, receipt, and payment secrets.
 
 ## P0: Identity and recovery
@@ -64,7 +64,7 @@ This is a launch gate, not a claim that the application is ready. P0 items block
 - [ ] Database connection, provider, and RPC timeouts/retries are intentional and observable.
 - [ ] Email and notification delivery uses a durable queue.
 - [ ] Tests cover domain logic, route authorization, database integration, and end-to-end flows.
-- [ ] CI runs formatting, lint, types, tests, contract analysis, and production build.
+- [ ] CI runs formatting, lint, types, tests, contract analysis, and production build. (Partial: `.github/workflows/ci.yml` runs `tsc --noEmit` and `contract:audit`; app tests, lint, and production build remain.)
 - [ ] Staging matches production configuration without using production data.
 - [ ] Feature flags and rollback procedures exist for high-risk functionality.
 

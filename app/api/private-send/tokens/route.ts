@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** Lists provider assets for the branded Private Send form. Server-only credentials. */
 export async function GET(request: Request) {
-  const limited = rateLimited(request, "tokens", 60, 60_000);
+  const limited = await rateLimited(request, "tokens", 60, 60_000);
   if (limited) return limited;
   if (!getPrivateSendApiConfig()) return privateSendUnavailable();
 

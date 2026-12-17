@@ -242,6 +242,11 @@ export function isEscrowDeployed(): boolean {
   return address !== "0x0000000000000000000000000000000000000000" && isAddress(address);
 }
 
+/** Demo escrow is allowed only in local development without a contract. */
+export function isDemoEscrowAllowed(): boolean {
+  return process.env.NODE_ENV !== "production" && !isEscrowDeployed();
+}
+
 export function getTokenAddress(cryptoCurrency: string): `0x${string}` | undefined {
   const a = AVALANCHE_TOKENS[cryptoCurrency];
   return a ? (a as `0x${string}`) : undefined;

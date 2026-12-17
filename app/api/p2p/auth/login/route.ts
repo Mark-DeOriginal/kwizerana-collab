@@ -6,7 +6,7 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = rateLimit(`login:${ip}`, 20, 15 * 60 * 1000);
+  const limit = await rateLimit(`login:${ip}`, 20, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json({ error: "Too many login attempts. Please try again later." }, { status: 429 });
   }

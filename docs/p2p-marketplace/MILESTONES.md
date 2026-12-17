@@ -9,7 +9,7 @@ Last reconciled with the repository: 2026-09-29. Status terms follow `AGENTS.md`
 | Email/password, Google, email verification | Implemented | P2P auth routes, NextAuth, signed verification |
 | TOTP 2FA, backup codes, anti-phishing | Implemented | Recovery and high-risk enforcement remain |
 | Session/device management | Planned | Add device list, revocation, alerts, recent-auth policy |
-| Distributed rate limiting | Unsafe for production | Current limiter is per-process and narrowly applied |
+| Distributed rate limiting | Partial | Auth and Private Send routes now use a shared Postgres `app_rate_limits` table (falls back to local memory only when the database is unreachable). Wallet, trade, chat, upload, and admin endpoints still need coverage. |
 | Wallet account linking | Partial | Connected addresses are saved without ownership proof; reassess this security tradeoff before production |
 
 ## Market, ads, pricing, and payments
@@ -56,6 +56,7 @@ Last reconciled with the repository: 2026-09-29. Status terms follow `AGENTS.md`
 
 | Capability | Status | Evidence / remaining work |
 |---|---|---|
+| Simulated escrow in production | Partial | Client and server now reject simulated escrow when `NODE_ENV=production` without a configured contract; demo hashes are rejected outside local development. Needs a production-mode smoke test. |
 | Avalanche wallet connection | Implemented | RainbowKit/wagmi |
 | Prototype ERC-20 contract | Implemented prototype | Lock/release/claim/refund only |
 | Production escrow | Implemented candidate, unsafe for production | Explicit cancellation recovery, deadline-safe buyer payment protection, fixed recipients, fee accounting, allowlist, liability protection, and governed arbitration pass thirteen local scenarios. Patched runtime bytecode is deployed and configuration-verified on Fuji; independent audit and launch gates remain. |
@@ -91,7 +92,7 @@ Last reconciled with the repository: 2026-09-29. Status terms follow `AGENTS.md`
 | Shared visual identity | Partial | Existing palette; shared P2P select and action menus now render above clipped workflow containers, core dashboard save actions expose independent saving/saved states, and admin workspaces preserve their layout with accessible skeleton loading states. Broader system consistency work remains. |
 | Responsive/accessibility | Partial | Core flows need keyboard, focus, screen-reader, zoom validation |
 | Request performance | Partial | Trade-page duplicate startup requests and redundant dashboard SSE/poll loops are removed; polling pauses in hidden tabs, background offer refreshes do not replace visible content with loading UI, and schema readiness has a versioned fast path. Production request tracing and load testing remain. |
-| Automated tests and CI | Planned | None found during audit |
+| Automated tests and CI | Partial | `.github/workflows/ci.yml` runs typecheck and contract lint/tests. Application tests, lint, and production build are not yet in CI. |
 | Versioned migrations | Planned | Runtime schema initialization currently used |
 | Observability/runbooks | Planned | Required before production |
 | Legal/privacy/risk readiness | Planned | Counsel and operating policies required |

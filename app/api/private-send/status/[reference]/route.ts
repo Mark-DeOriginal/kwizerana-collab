@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** Returns provider lifecycle status for one order reference. No addresses. */
 export async function GET(request: Request, context: { params: Promise<{ reference: string }> }) {
-  const limited = rateLimited(request, "status", 120, 60_000);
+  const limited = await rateLimited(request, "status", 120, 60_000);
   if (limited) return limited;
   if (!getPrivateSendApiConfig()) return privateSendUnavailable();
 

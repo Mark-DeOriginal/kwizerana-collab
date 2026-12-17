@@ -8,7 +8,7 @@ import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = rateLimit(`resend-verification:${ip}`, 5, 15 * 60 * 1000);
+  const limit = await rateLimit(`resend-verification:${ip}`, 5, 15 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
   }

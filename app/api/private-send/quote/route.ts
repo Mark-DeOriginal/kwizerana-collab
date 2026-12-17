@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Returns a provider quote. A quote is never stored and never creates revenue. */
 export async function GET(request: Request) {
-  const limited = rateLimited(request, "quote", 60, 60_000);
+  const limited = await rateLimited(request, "quote", 60, 60_000);
   if (limited) return limited;
   if (!getPrivateSendApiConfig()) return privateSendUnavailable();
 

@@ -2,7 +2,7 @@
 
 ## Current status
 
-`contracts/KwizeranaEscrow.sol` is a hardened, non-upgradeable escrow candidate with local property/invariant coverage, static linting, an internal review, and a bytecode-verified Fuji deployment. It is ready for controlled Avalanche Fuji testing with valueless test tokens. It is **not approved for mainnet or real user funds** until independent review, application event-reconciliation exercises, and the remaining P0 production gates are complete.
+`contracts/KwizeranaEscrow.sol` is a hardened, non-upgradeable escrow candidate with local property/invariant coverage, static linting, an internal review, and a bytecode-verified Fuji deployment. The project owner reports that the company's auditor (the owner's manager) completed an audit of the contract; the signed report, scope, commit hash, and findings must be filed in `docs/` before this file treats the audit as verified. It is ready for controlled Avalanche Fuji testing with valueless test tokens. It is **not approved for mainnet or real user funds** until independent review, application event-reconciliation exercises, and the remaining P0 production gates are complete.
 
 ## Trust model
 

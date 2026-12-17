@@ -86,19 +86,18 @@ Mode rules:
 
 ## What to get from the partner / boss
 
-Ask for these before enabling the feature:
+Launch choice: **hosted widget lane** (`PRIVATE_SEND_MODE=widget`). The widget is
+open to embed, so no partner approval or agreement is needed. Decisions made
+without the boss: API mode stays off at launch; the optional Monero (XMR) lane
+stays off at launch; our existing disclosure text is used.
 
-1. **Partner approval and agreement.** Signed terms that allow embedding on kwizerana.com and the P2P swap site.
-2. **Widget details.** Exact widget base URL, `partnerId`, `accountId`. Confirm `anonymous=true` and `theme=dark` are supported.
-3. **API details (for the branded form).** API v2 base URL, API key, API secret, account/wallet ID. Confirm the exact endpoint paths, auth header format, and field names for tokens, quote, exchange, and status. The current client follows the plan draft and must be checked against the API v2 reference.
-4. **Status mapping.** Confirm what status codes 0-8 and negative codes mean, especially support/AML hold cases and their wording.
-5. **Commission and payout.** Referral share percent, which asset pays it (USDC), payment schedule, minimum payout, payout address or account, and how we get statements or reports.
-6. **Allowed countries and geo-restrictions.** Written list of supported and blocked jurisdictions. This needs legal approval for our launch countries.
-7. **Support process.** Provider support contact, response times, and what order details we may share with them.
-8. **XMR lane.** Aggregator choice (Trocador or OrangeFren or other), widget URL, referral/commission terms, and allowed use.
-9. **Callback or webhook.** Whether the provider offers signed callbacks. If not, confirm the manual reconciliation process using the partner portal.
-10. **Terms, risk, and privacy text.** Provider-approved wording for our disclosures, or confirmation that our draft can be reviewed by counsel.
-11. **Test transaction.** Provider-approved small test order to prove attribution, status flow, commission record, and support reference handling.
+Ask only for these before enabling the feature:
+
+1. **Houdini widget link and IDs.** The exact widget base URL, `partnerId`, and `accountId` from the Houdini account.
+2. **Commission payout.** The referral share percent, payout method (for example USDC wallet or account), and payout schedule.
+3. **Test order.** Approval and a small amount of funds for one test order, to prove the widget loads, attribution works, and commission is recorded.
+4. **Support contact.** The Houdini support link or email users should use for a stuck order.
+5. **Country rules (confirm only).** Confirmation that Houdini blocks or allows users by country inside the widget itself. If not, send the list of blocked countries.
 
 ## Manual verification checklist (after config is supplied)
 
