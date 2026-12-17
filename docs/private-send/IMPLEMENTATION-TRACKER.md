@@ -17,7 +17,7 @@ details and launch checks below are complete.
 | Area | Status | Notes |
 | --- | --- | --- |
 | Feature flag and config gate | Done | `lib/private-send/config.ts`. Fails closed. Modes: `widget`, `api`, `unavailable`. |
-| Public page `/private-send` | Done | `app/private-send/page.tsx`, `components/private-send/PrivateSendPanel.tsx`. |
+| Public page `/private-send` | Done | `app/private-send/page.tsx`, `components/private-send/PrivateSendPanel.tsx`. While disabled, it shows the form preview and says "Private Send is still being built" when a button is used. |
 | Partner widget lane (iframe) | Done (not tested live) | Needs HTTPS widget URL, `partnerId`, `accountId`. `anonymous=true`, `theme=dark`, no referrer. |
 | XMR lane (Trocador or similar) | Ready (not tested live) | Renders a second HTTPS iframe when `PRIVATE_SEND_XMR_WIDGET_URL` is set. |
 | Branded API UI (tokens, quote, order, status) | Done (not tested live) | `components/private-send/PrivateSendApi.tsx`. |
@@ -26,7 +26,7 @@ details and launch checks below are complete.
 | Log redaction | Done | `lib/private-send/logging.ts`. Allow-listed fields, address redaction. |
 | Revenue reconciliation | Done | `private_send_revenue_entries`: pending provider confirmation -> confirmed -> paid. |
 | Admin panel | Done | Admin dashboard tab "Private Send": readiness checklist, revenue summary, order counts, entry recording and status advance. |
-| Navigation link | Done | Top bar shows "Private Send" only when `/api/private-send/config` reports `available: true`. |
+| Navigation link | Done | "Private Send" link is always shown in the top bar (desktop and mobile) and footer. The page shows the "not available yet" state while the feature is disabled. |
 | Automated tests | Not started | No app-level test setup exists in this repo. Manual checklist below. |
 | Live provider verification | Blocked | Needs partner credentials and a provider-approved test transaction. |
 | Native eERC track (Phases 1-3) | Not started | Separate track. See plan. Does not touch P2P escrow. |
@@ -53,7 +53,8 @@ details and launch checks below are complete.
 - `components/private-send/PrivateSendApi.tsx`: branded form with quote, deposit, deadline, and status states.
 - `components/private-send/PrivateSendAdminPanel.tsx`: admin tab content.
 - `app/admin-dashboard/page.tsx`: added "Private Send" tab.
-- `components/TopBar.tsx`: conditional nav link.
+- `components/TopBar.tsx`: "Private Send" nav link (desktop and mobile).
+- `components/Footer.tsx`: "Private Send" link in Explore links.
 - `lib/db.ts`: added `private_send_orders` and `private_send_revenue_entries` (schema version 6).
 - `.env.example`: added `PRIVATE_SEND_MODE`, `PRIVATE_SEND_XMR_WIDGET_URL`, comments.
 - `docs/private-send/PRIVATE-SEND-PLAN.md`: status and configuration text updated.
@@ -103,7 +104,7 @@ Ask for these before enabling the feature:
 
 Do not enable on production until all pass.
 
-- [ ] `PRIVATE_SEND_ENABLED=false`: page shows "not available yet"; all `/api/private-send/*` routes except `config` return 503; nav link hidden; admin readiness shows off.
+- [ ] `PRIVATE_SEND_ENABLED=false`: page shows the form preview and a "still being built" message on button use; all `/api/private-send/*` routes except `config` return 503; admin readiness shows off.
 - [ ] `PRIVATE_SEND_ENABLED=true` with incomplete values: still unavailable. No secrets in `/api/private-send/config`.
 - [ ] Widget mode: iframe loads with `partnerId`, `accountId`, `anonymous=true`, `theme=dark`; no referrer sent.
 - [ ] API mode: tokens load; quote returns limits and route time; order returns deposit address, tag if needed, and deadline.

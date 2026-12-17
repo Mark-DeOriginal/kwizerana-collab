@@ -49,7 +49,10 @@ type Props = {
     depositWindowMinutes: number;
     routeEtaMinutes: { min: number; max: number };
   };
+  comingSoon?: boolean;
 };
+
+const COMING_SOON_MESSAGE = "Private Send is still being built. Check back soon.";
 
 function tokenLabel(token: Token) {
   const network = token.networkShortName || token.networkName;
@@ -83,11 +86,11 @@ function statusTone(status: PrivateSendStatus) {
   return "border-ocean/30 bg-ocean/5 text-ocean";
 }
 
-export function PrivateSendApi({ config }: Props) {
+export function PrivateSendApi({ config, comingSoon = false }: Props) {
   const providerName = config.provider === "houdini" ? "Houdini" : "our routing partner";
 
   const [tokens, setTokens] = useState<Token[]>([]);
-  const [tokensLoading, setTokensLoading] = useState(true);
+  const [tokensLoading, setTokensLoading] = useState(!comingSoon);
   const [tokensError, setTokensError] = useState("");
 
   const [fromId, setFromId] = useState("");
@@ -109,6 +112,10 @@ export function PrivateSendApi({ config }: Props) {
   const [now, setNow] = useState(() => Date.now());
 
   const loadTokens = useCallback(async () => {
+    if (comingSoon) {
+      setTokensLoading(false);
+      return;
+    }
     setTokensLoading(true);
     setTokensError("");
     try {
@@ -124,7 +131,7 @@ export function PrivateSendApi({ config }: Props) {
     } finally {
       setTokensLoading(false);
     }
-  }, []);
+  }, [comingSoon]);
 
   useEffect(() => {
     void loadTokens();
@@ -190,6 +197,11 @@ export function PrivateSendApi({ config }: Props) {
   }
 
   async function requestQuote() {
+    if (comingSoon) {
+      setQuoteError(COMING_SOON_MESSAGE);
+      setExchangeError("");
+      return;
+    }
     if (!amount.trim() || !fromId || !toId) {
       setQuoteError("Enter an amount and choose both assets.");
       return;
@@ -212,6 +224,10 @@ export function PrivateSendApi({ config }: Props) {
   }
 
   async function createOrder() {
+    if (comingSoon) {
+      setExchangeError(COMING_SOON_MESSAGE);
+      return;
+    }
     if (!quote) {
       setExchangeError("Get a quote before you create an order.");
       return;
@@ -395,7 +411,7 @@ export function PrivateSendApi({ config }: Props) {
               <p>{tokensError}</p>
               <button type="button" onClick={() => void loadTokens()} className="mt-2 text-xs font-semibold underline">Try again</button>
             </div>
-          ) : tokens.length < 2 ? (
+          ) : tokens.length < 2 && !comingSoon ? (
             <p className="text-sm text-muted">No private route assets are available right now. Try again later.</p>
           ) : (
             <>
@@ -407,7 +423,9 @@ export function PrivateSendApi({ config }: Props) {
                     onChange={(event) => handleFromChange(event.target.value)}
                     className="mt-1 h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-ocean"
                   >
-                    {tokens.map((token) => (
+                    {tokens.length === 0 ? (
+                      <option value="">Select an asset</option>
+                    ) : tokens.map((token) => (
                       <option key={token.id} value={token.id}>{tokenLabel(token)}</option>
                     ))}
                   </select>
@@ -419,7 +437,9 @@ export function PrivateSendApi({ config }: Props) {
                     onChange={(event) => handleToChange(event.target.value)}
                     className="mt-1 h-11 w-full border border-line bg-white px-3 text-sm outline-none focus:border-ocean"
                   >
-                    {tokens.map((token) => (
+                    {tokens.length === 0 ? (
+                      <option value="">Select an asset</option>
+                    ) : tokens.map((token) => (
                       <option key={token.id} value={token.id}>{tokenLabel(token)}</option>
                     ))}
                   </select>
@@ -447,7 +467,7 @@ export function PrivateSendApi({ config }: Props) {
                   {quoteLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                   Get quote
                 </button>
-                {quoteError && <p className="mt-3 text-sm font-semibold text-coral" role="alert">{quoteError}</p>}
+                {quoteError && <p className={`mt-3 text-sm font-semibold ${comingSoon ? "text-ocean" : "text-coral"}`} role={comingSoon ? "status" : "alert"}>{quoteError}</p>}
               </div>
 
               {quote && (
@@ -495,14 +515,14 @@ export function PrivateSendApi({ config }: Props) {
                 <button
                   type="button"
                   onClick={() => void createOrder()}
-                  disabled={exchangeLoading || !quote}
+                  disabled={exchangeLoading || (!quote && !comingSoon)}
                   className="flex h-11 items-center justify-center gap-2 bg-ocean px-5 text-sm font-semibold text-white transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {exchangeLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                   Create order
                 </button>
-                {!quote && <p className="mt-2 text-xs text-muted">Get a quote first. You will see the deposit address and deadline before you send funds.</p>}
-                {exchangeError && <p className="mt-3 text-sm font-semibold text-coral" role="alert">{exchangeError}</p>}
+                {!quote && !comingSoon && <p className="mt-2 text-xs text-muted">Get a quote first. You will see the deposit address and deadline before you send funds.</p>}
+                {exchangeError && <p className={`mt-3 text-sm font-semibold ${comingSoon ? "text-ocean" : "text-coral"}`} role={comingSoon ? "status" : "alert"}>{exchangeError}</p>}
               </div>
             </>
           )}

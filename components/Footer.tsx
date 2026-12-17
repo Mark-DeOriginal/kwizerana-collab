@@ -5,6 +5,7 @@ const exploreLinks = [
   { href: "/", label: "Crypto voices" },
   { href: "/p2p-marketplace", label: "P2P marketplace" },
   { href: "/p2p-marketplace/trade", label: "Browse offers" },
+  { href: "/private-send", label: "Private Send" },
   { href: "/submit-profile", label: "Submit a profile" }
 ];
 

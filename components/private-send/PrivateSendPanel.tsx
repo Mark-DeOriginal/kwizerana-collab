@@ -99,19 +99,14 @@ export function PrivateSendPanel() {
                 )}
               </div>
             ) : (
-              <div className="flex min-h-[440px] flex-col justify-between p-6 sm:p-8">
-                <div>
-                  <p className="text-sm font-semibold text-ocean">Preparing Private Send</p>
-                  <h2 className="mt-3 text-2xl font-semibold tracking-tight">This route is not available yet.</h2>
-                  <p className="mt-3 max-w-lg text-sm leading-6 text-muted">
-                    We are completing the provider setup and launch checks before accepting any deposits. No private-send order can be created from this page yet.
-                  </p>
-                  {error && <p className="mt-4 text-sm font-semibold text-coral" role="alert">{error}</p>}
-                </div>
-                <div className="border-t border-line pt-5 text-sm text-muted">
-                  When available, this panel will display the provider&apos;s quote, deposit deadline, route status, and support reference before you send funds.
-                </div>
-              </div>
+              <PrivateSendApi
+                config={{
+                  provider: config?.provider ?? "partner",
+                  depositWindowMinutes,
+                  routeEtaMinutes: eta
+                }}
+                comingSoon
+              />
             )}
           </div>
 
